@@ -1,0 +1,626 @@
+{% doc %}
+  @prompt
+    reviews, Can you make it so the review links to the product it is about?, take out the custmers names and replace it with the product name, add a place for a fourth review
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-reviews-container-{{ ai_gen_id }} {
+    padding: {{ block.settings.section_padding }}px 0;
+    background-color: {{ block.settings.background_color }};
+  }
+
+  .ai-reviews-wrapper-{{ ai_gen_id }} {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .ai-reviews-header-{{ ai_gen_id }} {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .ai-reviews-title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.heading_size }}px;
+    color: {{ block.settings.text_color }};
+    margin: 0 0 16px;
+    font-weight: 600;
+  }
+
+  .ai-reviews-subtitle-{{ ai_gen_id }} {
+    font-size: {{ block.settings.text_size }}px;
+    color: {{ block.settings.text_color }};
+    opacity: 0.8;
+    margin: 0;
+  }
+
+  .ai-reviews-grid-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+    margin-bottom: 40px;
+  }
+
+  .ai-review-card-{{ ai_gen_id }} {
+    background-color: {{ block.settings.card_background_color }};
+    border-radius: {{ block.settings.card_border_radius }}px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border: 1px solid {{ block.settings.card_border_color }};
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .ai-review-card-{{ ai_gen_id }}:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .ai-review-header-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .ai-review-product-header-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .ai-review-product-image-header-{{ ai_gen_id }} {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .ai-review-product-image-header-{{ ai_gen_id }} img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-review-product-placeholder-header-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    background-color: #f4f4f4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-review-product-placeholder-header-{{ ai_gen_id }} svg {
+    width: 60%;
+    height: 60%;
+    color: #ccc;
+  }
+
+  .ai-review-product-info-header-{{ ai_gen_id }} h4 {
+    margin: 0;
+    font-size: 16px;
+    color: {{ block.settings.text_color }};
+    font-weight: 600;
+  }
+
+  .ai-review-product-info-header-{{ ai_gen_id }} p {
+    margin: 0;
+    font-size: 14px;
+    color: {{ block.settings.accent_color }};
+    font-weight: 500;
+  }
+
+  .ai-review-stars-{{ ai_gen_id }} {
+    display: flex;
+    gap: 2px;
+  }
+
+  .ai-review-star-{{ ai_gen_id }} {
+    width: 16px;
+    height: 16px;
+    color: {{ block.settings.star_color }};
+  }
+
+  .ai-review-star-empty-{{ ai_gen_id }} {
+    color: #e0e0e0;
+  }
+
+  .ai-review-content-{{ ai_gen_id }} {
+    font-size: 15px;
+    line-height: 1.6;
+    color: {{ block.settings.text_color }};
+    margin: 0 0 16px;
+  }
+
+  .ai-review-customer-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 16px;
+    border-top: 1px solid {{ block.settings.card_border_color }};
+    font-size: 14px;
+    color: {{ block.settings.text_color }};
+    opacity: 0.7;
+  }
+
+  .ai-review-customer-avatar-{{ ai_gen_id }} {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: {{ block.settings.accent_color }};
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 12px;
+  }
+
+  .ai-reviews-stats-{{ ai_gen_id }} {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 40px;
+    padding: 32px;
+    background-color: {{ block.settings.stats_background_color }};
+    border-radius: {{ block.settings.card_border_radius }}px;
+    text-align: center;
+  }
+
+  .ai-reviews-stat-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .ai-reviews-stat-number-{{ ai_gen_id }} {
+    font-size: 32px;
+    font-weight: 700;
+    color: {{ block.settings.accent_color }};
+    margin: 0;
+  }
+
+  .ai-reviews-stat-label-{{ ai_gen_id }} {
+    font-size: 14px;
+    color: {{ block.settings.text_color }};
+    opacity: 0.8;
+    margin: 4px 0 0;
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-reviews-grid-{{ ai_gen_id }} {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .ai-reviews-stats-{{ ai_gen_id }} {
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .ai-reviews-stat-{{ ai_gen_id }} {
+      flex-direction: row;
+      gap: 12px;
+    }
+
+    .ai-reviews-stat-number-{{ ai_gen_id }} {
+      font-size: 24px;
+    }
+
+    .ai-review-header-{{ ai_gen_id }} {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+  }
+{% endstyle %}
+
+<div class="ai-reviews-container-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-reviews-wrapper-{{ ai_gen_id }}">
+    {% if block.settings.heading != blank or block.settings.subtitle != blank %}
+      <div class="ai-reviews-header-{{ ai_gen_id }}">
+        {% if block.settings.heading != blank %}
+          <h2 class="ai-reviews-title-{{ ai_gen_id }}">{{ block.settings.heading }}</h2>
+        {% endif %}
+        {% if block.settings.subtitle != blank %}
+          <p class="ai-reviews-subtitle-{{ ai_gen_id }}">{{ block.settings.subtitle }}</p>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="ai-reviews-grid-{{ ai_gen_id }}">
+      {% for i in (1..4) %}
+        {% liquid
+          assign review_customer_key = 'review_' | append: i | append: '_customer'
+          assign review_location_key = 'review_' | append: i | append: '_location'
+          assign review_rating_key = 'review_' | append: i | append: '_rating'
+          assign review_content_key = 'review_' | append: i | append: '_content'
+          assign review_product_key = 'review_' | append: i | append: '_product'
+
+          assign review_customer = block.settings[review_customer_key]
+          assign review_location = block.settings[review_location_key]
+          assign review_rating = block.settings[review_rating_key]
+          assign review_content = block.settings[review_content_key]
+          assign review_product = block.settings[review_product_key]
+        %}
+
+        {% if review_product != blank and review_content != blank %}
+          <a href="{{ review_product.url }}" class="ai-review-card-{{ ai_gen_id }}">
+            <div class="ai-review-header-{{ ai_gen_id }}">
+              <div class="ai-review-product-header-{{ ai_gen_id }}">
+                <div class="ai-review-product-image-header-{{ ai_gen_id }}">
+                  {% if review_product.featured_image %}
+                    <img
+                      src="{{ review_product.featured_image | image_url: width: 80 }}"
+                      alt="{{ review_product.featured_image.alt | escape }}"
+                      loading="lazy"
+                      width="80"
+                      height="80"
+                    >
+                  {% else %}
+                    <div class="ai-review-product-placeholder-header-{{ ai_gen_id }}">
+                      {{ 'product-1' | placeholder_svg_tag }}
+                    </div>
+                  {% endif %}
+                </div>
+                <div class="ai-review-product-info-header-{{ ai_gen_id }}">
+                  <h4>{{ review_product.title }}</h4>
+                  <p>{{ review_product.price | money }}</p>
+                </div>
+              </div>
+              <div class="ai-review-stars-{{ ai_gen_id }}">
+                {% for star in (1..5) %}
+                  <svg
+                    class="ai-review-star-{{ ai_gen_id }} {% if star > review_rating %}ai-review-star-empty-{{ ai_gen_id }}{% endif %}"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                  >
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                  </svg>
+                {% endfor %}
+              </div>
+            </div>
+            <p class="ai-review-content-{{ ai_gen_id }}">{{ review_content }}</p>
+            
+            {% if review_customer != blank %}
+              <div class="ai-review-customer-{{ ai_gen_id }}">
+                <div class="ai-review-customer-avatar-{{ ai_gen_id }}">
+                  {{ review_customer | slice: 0 | upcase }}
+                </div>
+                <span>{{ review_customer }}{% if review_location != blank %}, {{ review_location }}{% endif %}</span>
+              </div>
+            {% endif %}
+          </a>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    {% if block.settings.show_stats %}
+      <div class="ai-reviews-stats-{{ ai_gen_id }}">
+        <div class="ai-reviews-stat-{{ ai_gen_id }}">
+          <h3 class="ai-reviews-stat-number-{{ ai_gen_id }}">{{ block.settings.total_reviews }}</h3>
+          <p class="ai-reviews-stat-label-{{ ai_gen_id }}">Total Reviews</p>
+        </div>
+        <div class="ai-reviews-stat-{{ ai_gen_id }}">
+          <h3 class="ai-reviews-stat-number-{{ ai_gen_id }}">{{ block.settings.average_rating }}.0</h3>
+          <p class="ai-reviews-stat-label-{{ ai_gen_id }}">Average Rating</p>
+        </div>
+        <div class="ai-reviews-stat-{{ ai_gen_id }}">
+          <h3 class="ai-reviews-stat-number-{{ ai_gen_id }}">{{ block.settings.satisfaction_rate }}%</h3>
+          <p class="ai-reviews-stat-label-{{ ai_gen_id }}">Satisfaction Rate</p>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Customer reviews",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "What our customers say"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "Real reviews from real customers"
+    },
+    {
+      "type": "header",
+      "content": "Review 1"
+    },
+    {
+      "type": "product",
+      "id": "review_1_product",
+      "label": "Product reviewed"
+    },
+    {
+      "type": "range",
+      "id": "review_1_rating",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "label": "Rating",
+      "default": 5
+    },
+    {
+      "type": "textarea",
+      "id": "review_1_content",
+      "label": "Review content",
+      "default": "Amazing product quality and fast shipping. Highly recommend!"
+    },
+    {
+      "type": "text",
+      "id": "review_1_customer",
+      "label": "Customer name",
+      "default": "Sarah J."
+    },
+    {
+      "type": "text",
+      "id": "review_1_location",
+      "label": "Location"
+    },
+    {
+      "type": "header",
+      "content": "Review 2"
+    },
+    {
+      "type": "product",
+      "id": "review_2_product",
+      "label": "Product reviewed"
+    },
+    {
+      "type": "range",
+      "id": "review_2_rating",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "label": "Rating",
+      "default": 5
+    },
+    {
+      "type": "textarea",
+      "id": "review_2_content",
+      "label": "Review content",
+      "default": "Excellent customer service and the product exceeded my expectations."
+    },
+    {
+      "type": "text",
+      "id": "review_2_customer",
+      "label": "Customer name",
+      "default": "Mike C."
+    },
+    {
+      "type": "text",
+      "id": "review_2_location",
+      "label": "Location"
+    },
+    {
+      "type": "header",
+      "content": "Review 3"
+    },
+    {
+      "type": "product",
+      "id": "review_3_product",
+      "label": "Product reviewed"
+    },
+    {
+      "type": "range",
+      "id": "review_3_rating",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "label": "Rating",
+      "default": 4
+    },
+    {
+      "type": "textarea",
+      "id": "review_3_content",
+      "label": "Review content",
+      "default": "Great value for money. Will definitely purchase again!"
+    },
+    {
+      "type": "text",
+      "id": "review_3_customer",
+      "label": "Customer name",
+      "default": "Emma D."
+    },
+    {
+      "type": "text",
+      "id": "review_3_location",
+      "label": "Location"
+    },
+    {
+      "type": "header",
+      "content": "Review 4"
+    },
+    {
+      "type": "product",
+      "id": "review_4_product",
+      "label": "Product reviewed"
+    },
+    {
+      "type": "range",
+      "id": "review_4_rating",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "label": "Rating",
+      "default": 5
+    },
+    {
+      "type": "textarea",
+      "id": "review_4_content",
+      "label": "Review content",
+      "default": "Perfect fit and exactly what I was looking for. Love it!"
+    },
+    {
+      "type": "text",
+      "id": "review_4_customer",
+      "label": "Customer name",
+      "default": "Alex R."
+    },
+    {
+      "type": "text",
+      "id": "review_4_location",
+      "label": "Location"
+    },
+    {
+      "type": "header",
+      "content": "Statistics"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_stats",
+      "label": "Show statistics",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "total_reviews",
+      "min": 1,
+      "max": 100,
+      "step": 1,
+      "label": "Total reviews",
+      "default": 47
+    },
+    {
+      "type": "range",
+      "id": "average_rating",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "label": "Average rating",
+      "default": 5
+    },
+    {
+      "type": "range",
+      "id": "satisfaction_rate",
+      "min": 80,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "label": "Satisfaction rate",
+      "default": 98
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "card_background_color",
+      "label": "Card background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "card_border_color",
+      "label": "Card border",
+      "default": "#e0e0e0"
+    },
+    {
+      "type": "color",
+      "id": "stats_background_color",
+      "label": "Stats background",
+      "default": "#f8f9fa"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "default": "#007bff"
+    },
+    {
+      "type": "color",
+      "id": "star_color",
+      "label": "Star",
+      "default": "#ffc107"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "min": 20,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "label": "Heading size",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Text size",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "section_padding",
+      "min": 20,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Section padding",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "card_border_radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Card border radius",
+      "default": 8
+    }
+  ],
+  "presets": [
+    {
+      "name": "Customer reviews"
+    }
+  ],
+  "tag": null
+}
+{% endschema %}
